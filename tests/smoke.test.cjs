@@ -22,5 +22,11 @@ assert.match(studio, /function generate\(/);
 assert.match(studio, /async function readFile\(/);
 assert.match(studio, /async function startCamera\(/);
 assert.match(sw, /\.\/studio\.js/);
+assert.match(sw, /const CDN_CACHE = "scannity-cdn-v1"/, "CDN cache name must be defined before activation");
+assert.match(sw, /const CDN_HOSTS = new Set\(/, "CDN allowlist must be defined before fetch handling");
+for (const host of ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "unpkg.com", "docs.opencv.org"]) {
+  assert.ok(sw.includes(`"${host}"`), `Missing optional-engine host: ${host}`);
+}
+assert.match(sw, /key !== CACHE && key !== CDN_CACHE/, "Activation must preserve the optional-engine cache");
 assert.equal(manifest.name, "Scannity — Scan, Read & Create");
 console.log("Scannity product smoke checks passed");
