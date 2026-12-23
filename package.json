@@ -5,6 +5,6 @@
   "description": "Local-first scanning, QR/barcode and document reader PWA",
   "scripts": {
     "check": "node --check app.js && node --check studio.js && node --check storage.js",
-    "test": "npm run check && node tests/smoke.test.cjs && node tests/storage.test.cjs"
+    "test": "npm run check && node tests/smoke.test.cjs && node tests/storage.test.cjs && node tests/camera-session.test.cjs"
   }
 }
