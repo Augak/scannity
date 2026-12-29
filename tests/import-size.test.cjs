@@ -1,0 +1,16 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+const helper = app.match(/const MAX_IMPORT_BYTES = 25 \* 1024 \* 1024;\nfunction isImportTooLarge\(file\)\{[^\n]*\}/);
+assert.ok(helper, "Import size limit helper must be defined");
+const isImportTooLarge = vm.runInNewContext(`${helper[0]}; isImportTooLarge`);
+const max = 25 * 1024 * 1024;
+assert.equal(isImportTooLarge({ size: max - 1 }), false, "Files below the cap remain allowed");
+assert.equal(isImportTooLarge({ size: max }), false, "A file at the cap remains allowed");
+assert.equal(isImportTooLarge({ size: max + 1 }), true, "Files above the cap are rejected");
+const addFiles = app.slice(app.indexOf("async function addFiles(files)"), app.indexOf("function readAsDataURL"));
+assert.ok(addFiles.indexOf("isImportTooLarge(f)") < addFiles.indexOf("fileToData(f)"), "Size is checked before reading file bytes");
+assert.ok(addFiles.includes("Maximum import size is 25 MB per file"), "Oversize files receive a clear message");
+console.log("Scannity import-size checks passed");
