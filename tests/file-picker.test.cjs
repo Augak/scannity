@@ -6,7 +6,7 @@ const expected = [
   "image/*", ".pdf", ".txt", ".md", ".html", ".htm", ".csv", ".docx",
   ".xlsx", ".xls", ".pptx", ".rtf", ".json", ".xml", ".sql", ".sqlite", ".db"
 ];
-const pickers = [...html.matchAll(/<input\\b[^>]*type="file"[^>]*>/g)].map(match => match[0]);
+const pickers = [...html.matchAll(/<input\b[^>]*type="file"[^>]*>/g)].map(match => match[0]);
 assert.ok(pickers.length >= 3, "Expected camera, restore and general document file inputs");
 for (const id of ["imagePicker", "documentPicker"]) {
   const picker = pickers.find(tag => tag.includes(`id="${id}"`));
